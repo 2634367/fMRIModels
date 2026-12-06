@@ -112,7 +112,7 @@ def release(home_root: Path, rel: Path, fast_root: Path, log=print) -> int:
     n = _sync(fast, home, skip_links_in_dst=True)
     if n:
         log(f"copied {n / 1024**3:.1f} GB back to {home}")
-    freed = tree_bytes(fast)
+    freed = sum(f.lstat().st_size for f in fast.rglob("*") if f.is_file() and not f.is_symlink())  # links free ~0
     shutil.rmtree(fast)
     for d in fast.parents:  # drop the now-empty models--org--repo folder
         if d == fast_root or any(d.iterdir()):

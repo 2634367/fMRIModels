@@ -112,7 +112,7 @@ semantic read) also makes a gain from size unlikely.
 | `qwen4-35b` | Qwen/Qwen4-35B-A3B | 106 GB | no: `--modal` | `qwen4_moe`; weight names are not airllm's layout, colibri has no engine for it |
 | `llama4-scout` | meta-llama/Llama-4-Scout-17B-16E-Instruct | 202 GB | no: `--modal` (H100) | multimodal `llama4`; not airllm's layout, colibri has no Llama engine |
 | `deepseek-v4-flash` | deepseek-ai/DeepSeek-V4-Flash | 149 GB | text and logprobs only, colibri | colibri reads the official files as they are; logprobs give surprisal, no hidden states |
-| `qwen38` | Qwen/Qwen3.8-Flash-Next-FP8 | 173 GB | yes, colibri: text and logprobs only | `qwen4_exp`: 176B total, ~6B active, hybrid DeltaNet + 512-expert MoE; colibri's `qwen38` engine reads the FP8 files as they are (fmm links them). First run, weights read from the USB drive: loaded in 86 s, 30 tokens at 0.06 tok/s, sensible text. BF16 repo is 360 GB |
+| `qwen38` | Qwen/Qwen3.8-Flash-Next-FP8 | 173 GB | yes, colibri: text and logprobs only | `qwen4_exp`: 176B total, ~6B active, hybrid DeltaNet + 512-expert MoE; colibri's `qwen38` engine reads the FP8 files as they are (fmm links them). Staged on the internal disk: loaded in 7 s, 30 tokens at 1.05 tok/s (0.06 tok/s from the USB drive); the first staged run adds ~35 min to copy 173 GB. BF16 repo is 360 GB |
 | `kimi-k3` | moonshotai/Kimi-K3 | 1.4 TB | no | colibri has an engine, but streaming 1.4 TB from the USB drive is not practical; transformers does not know `kimi_k3` |
 | `ergo` | Amazon-FMR/Ergo | 583 GB | no | not practical for hidden states |
 
