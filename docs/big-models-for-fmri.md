@@ -18,6 +18,29 @@ Yes, this laptop can run large models. Just slowly, and each engine gives someth
 
 For the work this project does (extract features once, then fit regressions), big models work here now.
 
+## How much slower than proper hardware
+
+"Proper hardware" here means data-centre GPUs that hold the whole model in memory, for example two H100s
+(80 GB each) for Llama-3.1-70B. The Mac numbers are measured; the GPU numbers are estimates from published
+specs and typical throughput, not measured by us.
+
+| job | this Mac (streaming from the SSD) | proper GPUs (estimate) | how much slower |
+|---|---|---|---|
+| 70B hidden states, 10k tokens of stimuli | ~15-30 min | ~2-5 min, mostly loading the model; the computing itself takes seconds | ~5-15x for a one-off job; hundreds of times for the computing alone |
+| 70B hidden states, one small batch (8 stimuli, 96 tokens) | 149 s | well under 1 s once loaded | ~thousands of times |
+| 70B generating text | ~150 s per token (every token streams all 131 GB) | ~25-40 tokens/s | ~thousands of times |
+| Qwen3.8 generating text | 1.05 tokens/s | ~50-150 tokens/s (4 H100s or 2 H200s) | ~50-150x |
+| Qwen3.8 surprisal, 10k tokens | not measured; under ~3 hours | under a minute once loaded | ~hundreds of times |
+
+The pattern: the Mac is slower by a huge factor on every forward pass, because it reads the weights from disk
+each time instead of keeping them in memory. For a one-off feature extraction that gap matters less, because
+on real GPUs most of the time is loading the model anyway. Generating text, which needs one pass per token, is
+where the Mac is hopeless.
+
+Cost for comparison: renting two H100s costs very roughly $5-10 an hour, so a one-off 70B feature extraction
+in the cloud is a few dollars. fmm can run a model on Modal (`fmm run --modal`); `fmm hidden` cannot use Modal
+yet.
+
 ## Summary
 
 - **Encoding models with 70B features: yes.** Extracting Llama-3.1-70B hidden states for a stimulus set is
