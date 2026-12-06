@@ -4,6 +4,20 @@ December 2026, M1 Max with 32 GB. This note covers what the AirLLM and colibri e
 the InnerSpeech analyses, with the numbers measured so far and the estimates built on them. Estimates are
 marked as such.
 
+## The short answer
+
+Yes, this laptop can run large models. Just slowly, and each engine gives something different.
+
+- **Llama-3.1-70B runs and gives hidden states.** This is the useful one for encoding models. Each batch of
+  stimuli takes about 150 s, so a whole stimulus set is a one-off job of roughly half an hour to a few hours.
+  After that the features are cached and never recomputed.
+- **Qwen3.8 (176B) runs, but gives only text and surprisal,** at about 1 token per second. No hidden states.
+- **Too big or not supported here:** Kimi-K3 (1.4 TB), Ergo, Qwen4-35B, Llama 4 Scout.
+- **What it cannot do:** train or fine-tune these models, or run them fast enough for anything live during a
+  scan.
+
+For the work this project does (extract features once, then fit regressions), big models work here now.
+
 ## Summary
 
 - **Encoding models with 70B features: yes.** Extracting Llama-3.1-70B hidden states for a stimulus set is
