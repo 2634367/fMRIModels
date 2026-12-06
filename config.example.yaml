@@ -1,0 +1,84 @@
+# fMRIModels configuration. Copy to config.yaml (chmod 600) and fill in hf.token.
+# Everything the `fmm` CLI needs lives here. Keep `models:` as the last section:
+# `fmm likes --add` appends to the end of this file.
+
+hf:
+  token: ""          # Hugging Face access token (read scope is enough). Falls back to $HF_TOKEN.
+  user: ""           # whose liked models `fmm likes` lists; blank = the token's owner
+
+# Where weights are stored (a standard Hugging Face hub cache, so transformers finds them too).
+# On a new machine, point this at the big disk.
+cache_dir: ~/.cache/huggingface/hub
+
+device: auto         # auto | cuda | mps | cpu
+dtype: auto          # auto | bfloat16 | float16 | float32
+engine: auto         # how `fmm run` runs a model here: auto | transformers | airllm | colibri
+                     # auto = transformers if the weights fit in memory, else airllm, else colibri.
+                     # A model can set its own `engine:`; `fmm run NAME --engine X` overrides both.
+
+limits:
+  max_download_gb: 200   # `fmm download` skips bigger repos unless --force
+  min_free_gb: 50        # and refuses to leave less than this free on the cache disk
+
+# Files fetched by default. Repos without safetensors also get *.bin, *.pt, *.pth.
+# A model can override with its own allow_patterns (["*"] = everything).
+allow_patterns: ["*.json", "*.safetensors", "*.model", "*.txt", "*.tiktoken", "*.jinja", "*.py", "tokenizer*", "vocab*", "merges*"]
+ignore_patterns: ["original/*", "onnx/*", "*.onnx", "*.msgpack", "*.h5", "*.ot", "*.gguf", "*ggml*"]
+
+# Modal (modal.com) cloud GPUs, for `--modal` (src/fmrimodels/modal.py). Token: modal.com -> Settings -> API Tokens.
+# Blank token = use ~/.modal.toml (written by `modal setup`).
+modal:
+  token_id: ""
+  token_secret: ""
+  environment: null      # Modal environment; null = your default
+  app_name: fmm
+  volume: fmm-models     # persistent Hugging Face cache on Modal; weights download once
+  gpu: H100              # default for `fmm run --modal`; e.g. T4, L4, A10G, A100-80GB, H100, H200
+  timeout_s: 3600
+
+# AirLLM (`--engine airllm`, needs `uv sync --extra run --extra lowmem`): runs Llama-style models bigger than
+# memory one layer at a time. The first run splits the model into one file per layer (about one more copy of
+# the weights) under shards_dir. Blank = an `airllm` folder beside the cache_dir disk folder.
+airllm:
+  shards_dir: ""
+
+# colibri (`--engine colibri`, github.com/JustVugg/colibri): C engines for big MoE models (Qwen3/3.5, DeepSeek V4).
+# fmm never builds it; once by hand: brew install libomp; git clone https://github.com/JustVugg/colibri ~/colibri;
+# make -C ~/colibri/c qwen36. Then set home. models_dir blank = a `colibri` folder beside the cache_dir folder.
+colibri:
+  home: ""             # e.g. ~/colibri
+  models_dir: ""
+  port: 8011
+  serve_args: []       # extra `coli serve` flags, e.g. ["--ram", "24", "--ctx", "4096"]
+
+# Staging (`fmm run --stage`): airllm and colibri re-read the whole model from disk on every pass. When their
+# files live on a slow drive (a USB hard disk), copy them to the internal disk for the run, copy new files back
+# after, and delete the internal copy. The Hugging Face snapshot itself is never moved.
+stage:
+  enabled: false       # true = stage every airllm/colibri run (--no-stage turns it off for one run)
+  dir: ""              # blank = ~/.cache/fmm/stage
+  keep: false          # true = leave the copy on the internal disk so the next run skips the copy
+                       # (--keep-staged / --no-keep-staged per run; `fmm unstage` lists and frees copies)
+
+# fmm hidden: per-stimulus hidden states are saved here, one safetensors file per stimulus, and reused.
+hidden:
+  dir: ""              # blank = a `hidden` folder beside the Hugging Face cache (on the same disk)
+
+# name: the short name used on the command line
+#   repo:      Hugging Face repo id
+#   role:      why we keep it (shown by `fmm list`)
+#   download:  true = part of `fmm download --all`
+#   revision:  optional commit or tag to pin
+models:
+  gpt1:
+    repo: openai-community/openai-gpt
+    role: primary semantic features, 32-word context (SEM30)
+    download: true
+  llama3b:
+    repo: meta-llama/Llama-3.2-3B
+    role: menu semantic features; small gain over GPT-1 (SEM21, LLM10)
+    download: true
+  crisperwhisper:
+    repo: nyrahealth/CrisperWhisper
+    role: verbatim transcripts with word timings (overt speech)
+    download: true
