@@ -105,6 +105,9 @@ Checked on the M1 Max (32 GB) in December 2026, against each repo's config.json 
 parked models gives hidden states on this machine; the project's own result (Llama-3.1-8B ties 3B on the
 semantic read) also makes a gain from size unlikely.
 
+What these engines make possible for the fMRI analyses (encoding models with 70B features, surprisal, why
+fine-tuning stays off this machine), with timing and storage estimates: [docs/big-models-for-fmri.md](docs/big-models-for-fmri.md).
+
 | config name | repo | download | runs here? | notes |
 |---|---|---|---|---|
 | `llama70b-base` | meta-llama/Llama-3.1-70B | 131 GB (+131 GB split) | yes, airllm, staged | the only 70B base; split once (15 min). `fmm hidden`, 8 stimuli in one batch: 149 s once staged (the first staged run adds ~17 min to copy 131 GB to the internal disk) |
